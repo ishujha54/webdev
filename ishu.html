@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hospital Management System</title>
+  <style>
+    body { font-family: Arial; margin: 20px; background: #f4f6f8; }
+    h1 { text-align: center; }
+    .box { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; }
+    input, select { padding: 6px; margin: 5px; }
+    button { padding: 6px 10px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+  </style>
+</head>
+
+<body>
+
+<h1>🏥 Hospital Management System</h1>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+  <h3>Login</h3>
+  <input id="username" placeholder="Enter username">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="app" style="display:none;">
+
+  <!-- PATIENT -->
+  <div class="box">
+    <h3>Add Patient</h3>
+    <input id="pname" placeholder="Name">
+    <input id="page" placeholder="Age">
+    <select id="pgender">
+      <option>Male</option>
+      <option>Female</option>
+    </select>
+    <button onclick="addPatient()">Add</button>
+  </div>
+
+  <!-- DOCTOR -->
+  <div class="box">
+    <h3>Add Doctor</h3>
+    <input id="dname" placeholder="Doctor Name">
+    <input id="dspec" placeholder="Specialty">
+    <button onclick="addDoctor()">Add</button>
+  </div>
+
+  <!-- APPOINTMENT -->
+  <div class="box">
+    <h3>Book Appointment</h3>
+    <select id="patientList"></select>
+    <select id="doctorList"></select>
+    <input type="date" id="date">
+    <button onclick="bookAppointment()">Book</button>
+  </div>
+
+  <!-- DISPLAY -->
+  <div class="box">
+    <h3>Patients</h3>
+    <table id="patientTable"></table>
+  </div>
+
+  <div class="box">
+    <h3>Doctors</h3>
+    <table id="doctorTable"></table>
+  </div>
+
+  <div class="box">
+    <h3>Appointments</h3>
+    <table id="appointmentTable"></table>
+  </div>
+
+</div>
+
+<script>
+
+let patients = JSON.parse(localStorage.getItem("patients")) || [];
+let doctors = JSON.parse(localStorage.getItem("doctors")) || [];
+let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+
+function login() {
+  let user = document.getElementById("username").value;
+  if(user){
+    localStorage.setItem("user", user);
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("app").style.display="block";
+    loadData();
+  }
+}
+
+function addPatient() {
+  let name = pname.value;
+  let age = page.value;
+  let gender = pgender.value;
+
+  patients.push({name, age, gender});
+  localStorage.setItem("patients", JSON.stringify(patients));
+  loadData();
+}
+
+function addDoctor() {
+  let name = dname.value;
+  let spec = dspec.value;
+
+  doctors.push({name, spec});
+  localStorage.setItem("doctors", JSON.stringify(doctors));
+  loadData();
+}
+
+function bookAppointment() {
+  let p = patientList.value;
+  let d = doctorList.value;
+  let date = document.getElementById("date").value;
+
+  appointments.push({p, d, date});
+  localStorage.setItem("appointments", JSON.stringify(appointments));
+  loadData();
+}
+
+function loadData() {
+  renderPatients();
+  renderDoctors();
+  renderAppointments();
+  updateDropdowns();
+}
+
+function renderPatients() {
+  let html = "<tr><th>Name</th><th>Age</th><th>Gender</th></tr>";
+  patients.forEach(p => {
+    html += `<tr><td>${p.name}</td><td>${p.age}</td><td>${p.gender}</td></tr>`;
+  });
+  patientTable.innerHTML = html;
+}
+
+function renderDoctors() {
+  let html = "<tr><th>Name</th><th>Specialty</th></tr>";
+  doctors.forEach(d => {
+    html += `<tr><td>${d.name}</td><td>${d.spec}</td></tr>`;
+  });
+  doctorTable.innerHTML = html;
+}
+
+function renderAppointments() {
+  let html = "<tr><th>Patient</th><th>Doctor</th><th>Date</th></tr>";
+  appointments.forEach(a => {
+    html += `<tr><td>${a.p}</td><td>${a.d}</td><td>${a.date}</td></tr>`;
+  });
+  appointmentTable.innerHTML = html;
+}
+
+function updateDropdowns() {
+  patientList.innerHTML = "";
+  doctorList.innerHTML = "";
+
+  patients.forEach(p => {
+    patientList.innerHTML += `<option>${p.name}</option>`;
+  });
+
+  doctors.forEach(d => {
+    doctorList.innerHTML += `<option>${d.name}</option>`;
+  });
+}
+
+// Auto login if user exists
+if(localStorage.getItem("user")){
+  document.getElementById("loginBox").style.display="none";
+  document.getElementById("app").style.display="block";
+  loadData();
+}
+
+</script>
+
+</body>
+</html>[]
